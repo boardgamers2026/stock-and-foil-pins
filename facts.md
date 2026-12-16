@@ -36,5 +36,5 @@ One fact per pin. Each row gives the listing, the claim on the pin, and a source
 | Listing | Claim | Source |
 |---|---|---|
 | 4603824668 Tax tracker | Above the £1,000 trading allowance you need to tell HMRC (register for Self Assessment). | GOV.UK, "Tax-free allowances on property and trading income". https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income |
-| 4603824668 Tax tracker | Business miles at 45p (cars and vans, first 10,000 miles). | GOV.UK, "Simplified expenses: vehicles". https://www.gov.uk/simpler-income-tax-simplified-expenses/vehicles- |
-| 4603817341 Bundle | The online Self Assessment deadline is 31 January. | GOV.UK, "Self Assessment tax returns: deadlines". https://www.gov.uk/self-assessment-tax-returns/deadlines |
+| 4603824668 Tax tracker | 45p a mile for the first 10,000 business miles (cars and vans). | GOV.UK, "Simplified expenses: vehicles". https://www.gov.uk/simpler-income-tax-simplified-expenses/vehicles- |
+| 4603817341 Bundle | The online Self Assessment deadline is 31 January. The 31 January 2027 deadline is for the 2025/26 tax year, so the pin pitches the bundle for 2026/27 records, not for this deadline. | GOV.UK, "Self Assessment tax returns: deadlines". https://www.gov.uk/self-assessment-tax-returns/deadlines |

@@ -1,6 +1,6 @@
 # Stock and Foil pin factory
 
-This repo turns Billy's Etsy listings (shop: StockAndFoil, UK) into Pinterest pins and one CSV for Pinterest's "Bulk create Pins" tool. The repo is public: Pinterest fetches each pin image from its raw.githubusercontent.com URL on `main`.
+This repo turns Billy's Etsy listings (shop: StockAndFoil, UK) into Pinterest pins and CSV files for Pinterest's "Bulk create Pins" tool. The repo is public: Pinterest fetches each pin image from its raw.githubusercontent.com URL on `main`.
 
 ## Who reads what
 Billy is not a developer. Explain in plain words. Show results as images, not code.
@@ -23,8 +23,16 @@ Billy is not a developer. Explain in plain words. Show results as images, not co
 - `scripts/render.py`: draws the pins. `--samples` writes to `samples/`; no flag writes every pin to `pins/`; `--only ID` does one listing.
 - `pins/{id}-{template}.png`: finished pins. Templates: `hero`, `hook`, `benefit`.
 - `samples/`: design samples Billy approved before the full build.
-- `scripts/build_csv.py`: schedules the pins, writes `pins.csv` (90 rows) and `pins-test.csv` (3 rows), and runs every check. It stops with a list of problems if a check fails. Topics, boards, keywords and spreadsheet descriptions live at the top of this script.
-- `pins.csv` and `pins-test.csv` never share a pin. Upload the test file first, then the main one.
+- `scripts/build_csv.py`: schedules the pins, writes the three upload files and runs every check. It stops with a list of problems if a check fails. Settings at the top: `START`, `END`, `BATCH_CUTOFF`, `BATCHES` (file, upload date, date range), `TEST_PINS` (the 3 test pins and their fixed days), `LAST_MINUTE_UNTIL`. Topics, boards, keywords and spreadsheet descriptions also live there.
+
+## Upload files and dates (Pinterest schedules pins up to 30 days ahead)
+| File | Pins dated | Upload on |
+|---|---|---|
+| `pins-test.csv` | 18 to 21 Dec 2026 (3 pins) | 17 Dec 2026, first |
+| `pins-batch-1.csv` | 22 Dec 2026 to 14 Jan 2027 | 17 Dec 2026, after the test |
+| `pins-batch-2.csv` | 15 Jan to 31 Jan 2027 | 2 Jan 2027 |
+
+No file shares a pin with another. The cut-off date is `BATCH_CUTOFF` (15 Jan 2027). The build fails if any pin sits more than 30 days after its file's upload date, or on or before the upload day.
 
 ## Design rules
 - 1000 x 1500 px PNG, under 2 MB.
@@ -35,19 +43,22 @@ Billy is not a developer. Explain in plain words. Show results as images, not co
 - Hook: myth-busting fact (history) or money problem (spreadsheet) in big type, product photo below.
 - Benefit: posters "A gift for the history lover"; printables "Print it tonight. Frame it tomorrow."; spreadsheets the problem they solve.
 - Only state facts we are sure of. One fact per pin. Log each in `facts.md`.
+- Use "an" before a vowel sound ("an Alexander the Great", "an Ottoman Empire"). The build fails on "A A", "A E", "A I", "A O", "A U" at a word start, and on "a" before a capital A, E, I or O. Write "This UK..." not "A UK..." at the start of a sentence.
+- Printable gift pins say "last-minute" only up to 24 Dec (`LAST_MINUTE_UNTIL`). Later pins say "A history gift that needs no delivery." The build checks this.
+- Tax pins: the spreadsheets cover the 2026/27 tax year. The 31 January 2027 deadline is for 2025/26. Never imply a tracker helps with that deadline. Pitch it as "start next year's records". Tax facts: online Self Assessment deadline 31 January; £1,000 trading allowance; 45p a mile for the first 10,000 business miles (always say both together).
 - Text wrapping keeps numbers with their units ("AD 117", "31 January") and avoids a lone word on the last line.
 - Poster claims allowed: printed matte poster, free delivery to UK, US and EU. Printable claims: instant download. Spreadsheet claims: Excel and Google Sheets.
 
 ## Pinterest CSV rules (`pins.csv`, `pins-test.csv`)
 - Columns in this order: `Title, Media URL, Pinterest board, Thumbnail, Description, Link, Publish date, Keywords`.
-- Max 200 rows per file. `pins-test.csv` holds 3 rows for a trial upload.
+- Max 200 rows per file. `pins-test.csv` holds 3 rows for a trial upload: Fall of Rome printable hero, Mongol printable gift pin, Roman map printable hook. Each sits 7 or more days from its listing's other pins.
 - Title: 100 characters max, keyword first.
 - Media URL: `https://raw.githubusercontent.com/boardgamers2026/stock-and-foil-pins/main/pins/{file}.png`.
 - Board: one of "History Posters", "History Map Prints", "Printable History Wall Art", "History Gifts", "UK Budget Planner", "UK Side Hustle Tools".
 - Thumbnail: blank.
 - Description: 500 characters max, natural sentences, main keywords, no hashtag spam, no em dashes.
 - Link: `https://www.etsy.com/uk/listing/{id}`.
-- Publish date: UTC, format `YYYY-MM-DDTHH:MM:SS`. Current run: 22 Dec 2026 to 31 Jan 2027, 2 or 3 pins a day (93 pins over 41 days), 07:00 to 21:00 UK time (UK time equals UTC in winter). Never two pins for one listing within 7 days. Spreadsheet pins all fall in January.
+- Publish date: UTC, format `YYYY-MM-DDTHH:MM:SS`. Current run: test pins 18 to 21 Dec 2026, then 90 pins from 22 Dec 2026 to 31 Jan 2027, 2 or 3 a day, 07:00 to 21:00 UK time (UK time equals UTC in winter). Never two pins for one listing within 7 days. Spreadsheet pins all fall in January.
 - Boards: map posters to "History Map Prints", timeline posters to "History Posters", poster gift pins to "History Gifts", printables to "Printable History Wall Art", the two budget sheets to "UK Budget Planner", the other sheets to "UK Side Hustle Tools".
 - Keywords: 3 to 5, comma-separated.
 
