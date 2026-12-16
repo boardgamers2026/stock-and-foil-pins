@@ -23,6 +23,8 @@ Billy is not a developer. Explain in plain words. Show results as images, not co
 - `scripts/render.py`: draws the pins. `--samples` writes to `samples/`; no flag writes every pin to `pins/`; `--only ID` does one listing.
 - `pins/{id}-{template}.png`: finished pins. Templates: `hero`, `hook`, `benefit`.
 - `samples/`: design samples Billy approved before the full build.
+- `scripts/build_csv.py`: schedules the pins, writes `pins.csv` (90 rows) and `pins-test.csv` (3 rows), and runs every check. It stops with a list of problems if a check fails. Topics, boards, keywords and spreadsheet descriptions live at the top of this script.
+- `pins.csv` and `pins-test.csv` never share a pin. Upload the test file first, then the main one.
 
 ## Design rules
 - 1000 x 1500 px PNG, under 2 MB.
@@ -33,6 +35,7 @@ Billy is not a developer. Explain in plain words. Show results as images, not co
 - Hook: myth-busting fact (history) or money problem (spreadsheet) in big type, product photo below.
 - Benefit: posters "A gift for the history lover"; printables "Print it tonight. Frame it tomorrow."; spreadsheets the problem they solve.
 - Only state facts we are sure of. One fact per pin. Log each in `facts.md`.
+- Text wrapping keeps numbers with their units ("AD 117", "31 January") and avoids a lone word on the last line.
 - Poster claims allowed: printed matte poster, free delivery to UK, US and EU. Printable claims: instant download. Spreadsheet claims: Excel and Google Sheets.
 
 ## Pinterest CSV rules (`pins.csv`, `pins-test.csv`)
@@ -44,7 +47,8 @@ Billy is not a developer. Explain in plain words. Show results as images, not co
 - Thumbnail: blank.
 - Description: 500 characters max, natural sentences, main keywords, no hashtag spam, no em dashes.
 - Link: `https://www.etsy.com/uk/listing/{id}`.
-- Publish date: UTC, format `YYYY-MM-DDTHH:MM:SS`. 3 pins a day, 07:00 to 21:00 UK time. Never two pins for one listing within 7 days. Spreadsheet pins lean to January.
+- Publish date: UTC, format `YYYY-MM-DDTHH:MM:SS`. Current run: 22 Dec 2026 to 31 Jan 2027, 2 or 3 pins a day (93 pins over 41 days), 07:00 to 21:00 UK time (UK time equals UTC in winter). Never two pins for one listing within 7 days. Spreadsheet pins all fall in January.
+- Boards: map posters to "History Map Prints", timeline posters to "History Posters", poster gift pins to "History Gifts", printables to "Printable History Wall Art", the two budget sheets to "UK Budget Planner", the other sheets to "UK Side Hustle Tools".
 - Keywords: 3 to 5, comma-separated.
 
 ## Add a new listing and rebuild
@@ -52,5 +56,5 @@ Billy is not a developer. Explain in plain words. Show results as images, not co
 2. Add a row to `data/copy.csv` (and any new fact to `facts.md`).
 3. `python3 scripts/download_images.py`
 4. `python3 scripts/render.py --only {id}` and check the three images.
-5. Rebuild the CSV (see the build script section once it exists) and run the checks.
+5. `python3 scripts/build_csv.py` (add the listing's topic to `TOPICS`, or its entry to `SHEETS` for a spreadsheet). It must print "All checks passed."
 6. Commit and push to `main` so the image URLs go live.

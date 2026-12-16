@@ -11,6 +11,7 @@ Templates: hero, hook, benefit.
 import argparse
 import csv
 import pathlib
+import re
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -47,7 +48,25 @@ def font(path, size):
 
 
 def wrap(draw, text, fnt, max_w):
-    words, lines, cur = text.split(), [], ""
+    """Wrap text, then narrow the box if the last line holds one lonely word."""
+    lines = _wrap(draw, text, fnt, max_w)
+    if len(lines) < 2 or " " in lines[-1]:
+        return lines
+    n = len(lines)
+    for k in range(1, 30):
+        test = _wrap(draw, text, fnt, max_w * (1 - k * 0.01))
+        if len(test) > n:
+            break
+        if " " in test[-1]:
+            return test
+    return lines
+
+
+def _wrap(draw, text, fnt, max_w):
+    # Keep numbers with their units on one line: "AD 117", "31 January", "330 BC".
+    text = re.sub(r"\b(AD) (\d)", "\\1\u00a0\\2", text)
+    text = re.sub(r"(\d) (January|BC|ft|in)\b", "\\1\u00a0\\2", text)
+    words, lines, cur = text.split(" "), [], ""
     for w in words:
         test = (cur + " " + w).strip()
         if draw.textlength(test, font=fnt) <= max_w or not cur:
@@ -57,7 +76,7 @@ def wrap(draw, text, fnt, max_w):
             cur = w
     if cur:
         lines.append(cur)
-    return lines
+    return [l.replace("\u00a0", " ") for l in lines]
 
 
 def fit_text(draw, text, path, max_w, max_lines, start, floor):
